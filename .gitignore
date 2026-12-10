@@ -1,0 +1,14 @@
+.DS_Store
+/.venv*/
+/data/
+/dist/
+/downloads/
+/eval/
+/experiments/
+/local-kit/
+/models/
+/official/
+/submission/
+/submission-*/
+/runs/*
+!/runs/submissions.tsv

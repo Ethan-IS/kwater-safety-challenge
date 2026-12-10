@@ -1,0 +1,7 @@
+team	submitted_kst	zip_path	zip_bytes	sha256	status	expected_by_kst	public_score	rank	rank_20_score	rank_3_score	checked_kst
+이노스쿼드	2026-12-06 17:29	dist/focused-submission/submission.zip	9122007792	ef92e09a30186fdf17300d09d99f8624e34e77e88befd5111051d5ab46a3156b	채점 완료	2026-12-07 00:00	45.76				2026-12-07 07:46
+이노스쿼드	2026-12-06 21:29	dist/corroborated-candidate/submission.zip	9122025597	1508d99a7e30340499c4749334b44a0070dad2d2c0509ddd39a761e71acc210e	채점 완료	2026-12-07 06:30	46.55	369	73.02	77.57	2026-12-07 07:46
+이노스쿼드	2026-12-07 11:43	dist/machinery-candidate/submission.zip	9863367950	9e1988cef00f05b0fdc861cd459429232dcde72d490c2bf40f2cd350ecd22a74	채점 완료	2026-12-07 17:20	47.69	367	73.38	79.60	2026-12-08 10:57
+이노스쿼드	2026-12-09 17:20	dist/final-candidate/submission.zip	9863387145	2efbf8ff29027084ac7f8e621e245b9feca430bf4095aca3cbaeb3528fbc0186	채점 완료	2026-12-09 23:30	47.69				2026-12-11 00:10
+이노스쿼드	2026-12-10 18:36	dist/floor-candidate/submission.zip	9920017735	ae89640eeb8feefd5fb20730bdff639da42a2fbb3bc9cf322bb5b331f764aa04	채점 완료	2026-12-11 00:10	43.95				2026-12-11 00:10
+이노스쿼드	2026-12-10 18:48	dist/floor-candidate/submission.zip	9920017735	ae89640eeb8feefd5fb20730bdff639da42a2fbb3bc9cf322bb5b331f764aa04	채점 완료	2026-12-11 00:20	43.95				2026-12-11 00:10
