@@ -1,40 +1,57 @@
 # K-water Safety Challenge
 
-**산업 현장 사진에서 위험요인을 찾고, 사진 속 근거와 예방조치를 함께 제시하는 AI 모델을 개발했습니다.**
+**From a workplace photo to an evidence-backed hazard report.**
 
-바닥에 놓인 케이블이 실제 통행면을 가로지르는지, 작업자가 기계의 가동부에 접근할 수 있는지를 사진에서 확인했습니다. 위험 유형과 근거를 함께 기록하는 방식으로 2026 제5회 대국민 K-water AI 경진대회에 1인 팀 **이노스쿼드**로 참가했습니다. [K-water 공식 공고](https://www.kwater.or.kr/kiwe/news/notiView.do?brdId=KW17&s_mid=2034&seq=141216)
+![An industrial pump hall with a hose crossing a marked pedestrian aisle, highlighted by four amber corner marks](docs/assets/hose-crossing.png)
 
-[실험·검증 이력](docs/work-log.md) · [공식 제출 장부](runs/submissions.tsv)
+<sub>AI-generated illustration of a hose crossing a marked walkway.</sub>
 
-## 추론 구조
+A hose across a marked walkway gives the model a concrete relationship to check. It looks for where a hazard sits and whether it intersects a work or walking route. The report records the hazard type, visible evidence, a preventive measure, a risk rating, and a relevant regulatory reference.
+
+Built by **InnoSquad** as a solo entry to the **5th K-water AI Challenge** in 2026. [K-water challenge announcement](https://www.kwater.or.kr/kiwe/news/notiView.do?brdId=KW17&s_mid=2034&seq=141216)
+
+[Experiment log (Korean)](docs/work-log.md) · [Submission ledger](runs/submissions.tsv)
+
+## How it works
 
 ```mermaid
 flowchart LR
-    photo(["현장 사진"]) --> base["Qwen3-VL + LoRA<br/>1차 판독"]
-    photo --> screen["전체·영역별 시각 특징<br/>위험 후보 선별"]
-    base --> verify["사진 재판독<br/>위험 위치와 접근 조건 확인"]
+    photo(["Workplace photo"]) --> base["Scene scan<br/>Qwen3-VL-4B + LoRA"]
+    photo --> screen["Hazard candidates<br/>Image and region features"]
+    base --> verify["Photo review<br/>Location and access"]
     screen --> verify
-    verify --> result(["구조화된 판독 결과<br/>JSONL"])
-    law["관련 법령 조문"] --> result
+    verify --> result(["Structured JSONL report"])
+    law["Regulatory references"] --> result
+
+    classDef endpoint fill:#dcecf7,stroke:#527b98,color:#102c3b
+    classDef review fill:#fde9c5,stroke:#a76519,color:#34220d
+    class photo,result endpoint
+    class verify review
 ```
 
-1. **1차 판독**에서 Qwen3-VL-4B와 LoRA로 장면과 위험 유형을 읽었습니다.
-2. **재판독**은 위험별 분류기로 1차 판독이 놓친 후보를 추리는 데서 시작했습니다. 확대 사진에서 통행면과 장애물, 가동부와 접근 위치의 관계를 확인했습니다.
-3. **제출 결과**에 위험 유형, 판단 근거, 예방수칙, 위험성 점수와 관련 법령 조문을 담았습니다. 모델과 추론 의존성을 ZIP에 묶어 오프라인 채점 환경에서 실행할 수 있게 구성했습니다.
+1. **Scan the scene.** Qwen3-VL-4B with LoRA proposes hazards from the full photo.
+2. **Review the evidence.** Hazard-specific classifiers surface candidates the first pass may miss. A closer view checks relationships such as a hose crossing a walking surface or an accessible moving part.
+3. **Write the report.** The pipeline assembles the evidence and recommendations into the competition's JSONL format. The submission ZIP bundles the model and inference dependencies for offline scoring.
 
-## 검증과 결과
+## Results
 
-첫 제출의 Public 점수는 45.76점이었고, 이후 최고 **47.69점**까지 올랐습니다. 2026년 12월 11일 00:11(KST) 조회 당시 **625팀 중 416위**였으며, 12월 7일 제출이 팀 최고점으로 선택됐습니다. [대회 리더보드](https://hackathon.imaginationgroup.co.kr/kwater/#leaderboard)
+| First Public score | Best Public score | Last candidate |
+| :---: | :---: | :---: |
+| 45.76 | **47.69** | 43.95 |
 
-| 검증 | 확인한 결과 |
+The December 7 submission earned the best score. InnoSquad ranked **416th of 625 teams** at the leaderboard snapshot on December 11, 2026, at 00:11 KST. [Official leaderboard](https://hackathon.imaginationgroup.co.kr/kwater/#leaderboard)
+
+### Local verification
+
+| Check | Observed result |
 | --- | --- |
-| 데이터와 출력 형식 | 학습 사진 1,045장과 라벨을 대조했습니다. Mac에서 대회 예제 10장 중 10장의 출력을 공식 형식 검사로 확인했습니다. |
-| 같은 사진 44장 비교 | 추락·유해물질 노출과 통행면 위험을 다시 확인한 뒤 위험 유형 Macro F1이 **0.5943 → 0.8103**으로 올랐습니다. |
-| 검증 사진 200장 고정 | 유사 사진 그룹을 기준으로 새 분류기 학습용 645장과 검증용 200장을 나눴습니다. 같은 검증 사진으로 오탐·미탐을 재검토하고 분류 기준값을 조정했습니다. |
-| 제출 ZIP을 실제로 실행 | Mac MPS에서 기존 ZIP과 마지막 ZIP으로 같은 표적 사진 7장을 판독했습니다. 미끄러짐·걸림 정탐은 **5 → 6건**, 오탐은 **0건**, 미탐은 **1 → 0건**이었습니다. 두 출력 모두 공식 형식 검사를 통과했습니다. |
+| Data and output integrity | Matched **1,045** training photos to their labels. **10/10** sample outputs passed the official format check on Apple Silicon. |
+| Paired hazard classification | On the same **44 photos**, hazard-type macro F1 rose from **0.5943 to 0.8103** after adding and reviewing candidates for falls, hazardous exposure, and walking-surface hazards. |
+| Grouped validation | Grouped similar photos before splitting **645** training photos and **200** validation photos for the new classifiers. The fixed validation photos were reused for threshold tuning and error review. |
+| Packaged inference | Ran both ZIPs on the same **seven targeted photos** with Mac MPS. Slip and trip true positives increased from **5 to 6** with zero false positives in both runs. Both passed the official format check on all seven outputs. |
 
-마지막 9.92GB 후보는 두 건 모두 공식 Public **43.95점**을 받았습니다. 기존 최고점보다 **3.74점 낮았습니다**. 초기 검증에는 기존 모델 학습과 겹치는 사진이 있었고, 이후 고정한 200장도 기준값 조정에 재사용했습니다. [실험·검증 이력](docs/work-log.md)
+Some photos in the early diagnostic runs overlapped with earlier training data. The final 9.92 GB candidate received the same score on both duplicate submissions, **3.74 points** below the team's best Public score.
 
-## 저장소 안내
+## About this repository
 
-위험 유형별 개선 과정, 검증 조건, 공식 채점 6건과 중복 접수 경위를 기록한 아카이브입니다. 원본 사진, 모델 가중치, 제출 ZIP은 로컬 작업 폴더에 보관했습니다.
+This case study archives the model design, validation results, and six scored submissions. The original photos, model weights, and submission ZIPs are stored with the local experiment workspace.
